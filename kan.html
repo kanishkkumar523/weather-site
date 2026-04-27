@@ -1,0 +1,91 @@
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta name="viewport" content="width=device-width,initial-scale=1.0">
+            <title>Weather app</title>
+            <link rel="stylesheet" href="ishk.css">
+        </head>
+    <body>
+    <div class="card">
+        <div class="search">
+            <input type="text" placeholder="enter city name" spellcheck="false">
+            <button><img src="desktop/search.jpg"></button>
+        </div>
+        <p class="error" style="display:none; color:red;"></p>
+        <div class="weather">
+            <img src="desktop/thunderbg.png" alt="Thunderbg" class="weather-icon">
+            <h1 class="temp">22°c</h1>
+            <h2 class="city">New York</h2>
+            <div class="details">
+                <div class="col">
+                    <img src="desktop/hhhbg.png" alt="Hhhbg"> 
+                    <div>
+                    <p class="hhhbg">50%</p>
+                    <p>humidity</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <img src="desktop/humidbg.png" alt="Humidbg">
+                    <div>
+                    <p class="humidbg">15 km/h</p>
+                    <p>wind</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+    </div>
+    <script>
+        const apiKey= "fafeb73d24f5e63ef55298075202a426";
+        const apiUrl= "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+        const searchBox=document.querySelector(".search input");
+        const searchBtn=document.querySelector(".search button");
+        const errorMsg = document.querySelector(".error");
+        if (!errorMsg) {
+            console.error("Error element not found in HTML");
+        }
+        async function checkWeather(city){
+            if (city === "") {
+                errorMsg.innerHTML = "Please enter a city name";
+                errorMsg.style.display = "block";
+                return;}
+
+            try{
+            const response=await fetch(apiUrl+ city + `&appid=${apiKey}`);
+            if (!response.ok) {
+                errorMsg.innerHTML = "City not found";
+                errorMsg.style.display = "block";
+                document.querySelector(".weather").style.display = "none";
+                return;}
+            const data = await response.json();
+
+            errorMsg.style.display = "none";
+            document.querySelector(".weather").style.display = "block";
+            
+            document.querySelector(".city").innerHTML = data.name;
+            document.querySelector(".temp").innerHTML = Math.round(data.main.temp)  + "°c";
+            document.querySelector(".hhhbg").innerHTML = data.main.humidity + "%";
+            document.querySelector(".humidbg").innerHTML = data.wind.speed + "km/h";
+        }
+        catch (error) {
+            errorMsg.innerHTML = "Network error. Try again later.";
+            errorMsg.style.display = "block";
+        }
+        }
+    
+    
+    searchBtn.addEventListener("click",(e)=>{
+        e.preventDefault();
+        checkWeather(searchBox.value.trim());
+
+    });
+        
+
+    
+    </script>    
+
+
+    </body>
+    </html>
